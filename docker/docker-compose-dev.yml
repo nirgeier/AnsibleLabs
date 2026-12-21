@@ -52,6 +52,7 @@ services:
       ansible-labs-net:
         aliases:
           - server-1
+          - linux-server-1
 
   server-2:
     build:
@@ -66,6 +67,7 @@ services:
       ansible-labs-net:
         aliases:
           - server-2
+          - linux-server-2
 
   server-3:
     build:
@@ -80,6 +82,7 @@ services:
       ansible-labs-net:
         aliases:
           - server-3
+          - linux-server-3
 
 volumes:
   ssh-keys:

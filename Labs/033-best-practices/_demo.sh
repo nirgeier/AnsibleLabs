@@ -1,11 +1,12 @@
 #!/bin/bash
+set -euo pipefail
 
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
 source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}Lab 033 - Ansible Best Practices & ansible-lint${COLOR_OFF}"
@@ -86,17 +87,6 @@ docker exec ansible-controller sh -c "cat > /labs-scripts/good-playbook.yml << '
         mode: '0755'
 
     - name: Deploy application configuration (no hardcoded secrets)
-      ansible.builtin.template:
-        src: /dev/stdin
-        dest: \"{{ app_dir }}/config.txt\"
-        mode: '0600'
-      vars:
-        template_content: |
-          # Application configuration
-          # db_password is sourced from vault/environment at runtime
-          app_name=myapp
-          environment={{ ansible_hostname }}
-      # inline template workaround for demo
       ansible.builtin.copy:
         dest: \"{{ app_dir }}/config.txt\"
         content: |
@@ -140,7 +130,7 @@ echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}[STEP 5] Running ansible-lint on the GOOD playbook (should pass or minimal warnings)${COLOR_OFF}"
 echo -e "${GREEN}$ ansible-lint good-playbook.yml${COLOR_OFF}"
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
-docker exec ansible-controller sh -c "cd /labs-scripts && ansible-lint good-playbook.yml || true"
+docker exec ansible-controller sh -c "cd /labs-scripts && ansible-lint good-playbook.yml"
 
 # -------------------------------------------------------
 # 6. Create the recommended project directory structure
@@ -207,19 +197,22 @@ echo '[defaults]' > /tmp/bench-nopipe.cfg
 echo 'inventory = /labs-scripts/inventory' >> /tmp/bench-nopipe.cfg
 echo 'remote_user = root' >> /tmp/bench-nopipe.cfg
 echo 'host_key_checking = False' >> /tmp/bench-nopipe.cfg
+echo '[ssh_connection]' >> /tmp/bench-nopipe.cfg
+echo 'ssh_args = -F /labs-scripts/ssh.config -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ControlMaster=auto -o ControlPersist=60s' >> /tmp/bench-nopipe.cfg
 
 echo '[defaults]' > /tmp/bench-pipe.cfg
 echo 'inventory = /labs-scripts/inventory' >> /tmp/bench-pipe.cfg
 echo 'remote_user = root' >> /tmp/bench-pipe.cfg
 echo 'host_key_checking = False' >> /tmp/bench-pipe.cfg
-echo '[connection]' >> /tmp/bench-pipe.cfg
+echo '[ssh_connection]' >> /tmp/bench-pipe.cfg
+echo 'ssh_args = -F /labs-scripts/ssh.config -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ControlMaster=auto -o ControlPersist=60s' >> /tmp/bench-pipe.cfg
 echo 'pipelining = True' >> /tmp/bench-pipe.cfg
 
 echo '=== Timing WITHOUT pipelining ==='
-time ANSIBLE_CONFIG=/tmp/bench-nopipe.cfg ansible all -m ansible.builtin.ping 2>&1
+ANSIBLE_CONFIG=/tmp/bench-nopipe.cfg ansible all -m ansible.builtin.ping 2>&1
 echo ''
 echo '=== Timing WITH pipelining ==='
-time ANSIBLE_CONFIG=/tmp/bench-pipe.cfg ansible all -m ansible.builtin.ping 2>&1"
+ANSIBLE_CONFIG=/tmp/bench-pipe.cfg ansible all -m ansible.builtin.ping 2>&1"
 
 echo -e ""
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"

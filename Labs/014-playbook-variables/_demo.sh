@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Get the root folder of our demo folder
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
@@ -10,7 +11,7 @@ source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 # -------------------------------------------------------
 # 1. Create vars file
@@ -88,7 +89,7 @@ docker exec ansible-controller sh -c "cat > /labs-scripts/lab014-vars.yml << 'EO
 
     - name: \"[set_fact] Build derived server_url variable\"
       ansible.builtin.set_fact:
-        server_url: \"http://{{ ansible_default_ipv4.address }}:{{ server_config.port }}\"
+        server_url: \"http://{{ (ansible_default_ipv4 | default({})).address | default('127.0.0.1') }}:{{ server_config.port }}\"
         deploy_label: \"{{ deploy_env | upper }}-{{ inventory_hostname }}\"
 
     - name: \"[set_fact] Show derived facts\"

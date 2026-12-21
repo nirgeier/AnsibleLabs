@@ -1,11 +1,12 @@
 #!/bin/bash
+set -euo pipefail
 
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
 source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}Lab 019 - Ansible Vault${COLOR_OFF}"
@@ -21,15 +22,14 @@ docker exec ansible-controller sh -c "cd /labs-scripts && echo 'MyVaultPass123' 
 echo -e ""
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}Step 2: Encrypt a vars file using ansible-vault${COLOR_OFF}"
-echo -e "${GREEN}$ ansible-vault encrypt_string ... > vault_vars.yml${COLOR_OFF}"
+echo -e "${GREEN}$ ansible-vault encrypt vault_vars.yml --vault-password-file .vault_pass${COLOR_OFF}"
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 docker exec ansible-controller sh -c "cd /labs-scripts && \
-  ENCRYPTED=\$(ansible-vault encrypt_string 'Hello from vault!' --name 'vault_secret_message' --vault-password-file .vault_pass) && \
-  cat > vault_vars.yml << EOF
----
-\${ENCRYPTED}
-EOF
-echo 'vault_vars.yml created (encrypted).'"
+  printf 'vault_secret_message: Hello from vault!\n' > vault_vars.yml && \
+  ansible-vault encrypt vault_vars.yml --vault-password-file .vault_pass && \
+  echo 'vault_vars.yml created (whole-file encrypted).' && \
+  echo '--- inline encrypt_string variant (single value, for vars_files):' && \
+  ansible-vault encrypt_string 'Hello from vault!' --name 'vault_secret_message' --vault-password-file .vault_pass"
 
 echo -e ""
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"

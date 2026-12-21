@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Get the root folder of our demo folder
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
@@ -10,7 +11,7 @@ source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 # -------------------------------------------------------
 # 1. Create the handlers + blocks playbook
@@ -136,7 +137,7 @@ docker exec ansible-controller sh -c "cat > /labs-scripts/lab015-rescue-demo.yml
 
         - name: \"[rescue] Write failure log\"
           ansible.builtin.copy:
-            content: \"Deployment failed at {{ ansible_date_time.iso8601 | default('unknown') }}\n\"
+            content: \"Deployment failed at {{ (ansible_date_time | default({})).iso8601 | default('unknown') }}\n\"
             dest: /tmp/lab015/failure.log
 
       always:

@@ -1,6 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-clear
+clear || true
 
 # Get the root folder of our demo folder
 ROOT_FOLDER=$(git rev-parse --show-toplevel)

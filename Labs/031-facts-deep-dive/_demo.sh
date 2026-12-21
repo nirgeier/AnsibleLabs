@@ -1,11 +1,12 @@
 #!/bin/bash
+set -euo pipefail
 
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
 source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}Lab 031 - Facts Deep Dive${COLOR_OFF}"
@@ -96,16 +97,19 @@ gathering        = smart
 fact_caching     = jsonfile
 fact_caching_connection = /labs-scripts/fact_cache
 fact_caching_timeout = 3600
+
+[ssh_connection]
+ssh_args = -F /labs-scripts/ssh.config -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ControlMaster=auto -o ControlPersist=60s
 EOF"
 
 echo -e "${CYAN}First run (cold cache) - facts are gathered from hosts:${COLOR_OFF}"
 echo -e "${GREEN}$ ANSIBLE_CONFIG=ansible-caching.cfg ansible all -m setup -a 'filter=ansible_os_family'${COLOR_OFF}"
-docker exec ansible-controller sh -c "cd /labs-scripts && time ANSIBLE_CONFIG=/labs-scripts/ansible-caching.cfg ansible all -m setup -a 'filter=ansible_os_family' 2>&1"
+docker exec ansible-controller sh -c "cd /labs-scripts && ANSIBLE_CONFIG=/labs-scripts/ansible-caching.cfg ansible all -m setup -a 'filter=ansible_os_family' 2>&1"
 
 echo -e ""
 echo -e "${CYAN}Second run (warm cache) - facts served from disk, much faster:${COLOR_OFF}"
 echo -e "${GREEN}$ ANSIBLE_CONFIG=ansible-caching.cfg ansible all -m setup -a 'filter=ansible_os_family'${COLOR_OFF}"
-docker exec ansible-controller sh -c "cd /labs-scripts && time ANSIBLE_CONFIG=/labs-scripts/ansible-caching.cfg ansible all -m setup -a 'filter=ansible_os_family' 2>&1"
+docker exec ansible-controller sh -c "cd /labs-scripts && ANSIBLE_CONFIG=/labs-scripts/ansible-caching.cfg ansible all -m setup -a 'filter=ansible_os_family' 2>&1"
 
 echo -e ""
 echo -e "${CYAN}Cached fact files written to disk:${COLOR_OFF}"

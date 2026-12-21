@@ -1,0 +1,18 @@
+# Committed default inventory for the lab servers.
+# Mirrors the inventory generated at runtime by 02-init-ansible.sh
+# (runtime/labs-scripts/inventory) and the one docker/entrypoint.sh
+# writes for the web-terminal infrastructure. The linux-server-*
+# names resolve natively in Labs/000-setup/docker-compose.yaml and
+# via network aliases in docker/docker-compose*.yml.
+all:
+  children:
+    servers:
+      hosts:
+        linux-server-1:
+          ansible_user: root
+        linux-server-2:
+          ansible_user: root
+        linux-server-3:
+          ansible_user: root
+  vars:
+    ansible_python_interpreter: /usr/bin/python3

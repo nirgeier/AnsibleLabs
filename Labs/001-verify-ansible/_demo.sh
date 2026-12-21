@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 ###
 ### Check the servers with simple ansible configuration

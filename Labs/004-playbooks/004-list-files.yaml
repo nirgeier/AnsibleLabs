@@ -32,7 +32,7 @@
         # Set the path as parameter to the playbook
         # try different options for the path value as we
         # explained above
-        paths: <path_to_directory>
+        paths: /tmp
         file_type: file
       register: files_to_print
 

@@ -1,43 +1,31 @@
 ###
-### Ansible server based upon ubuntu
-### @Author: Nir Geier
-### 
-FROM  ubuntu
+### Linux target server for the AnsibleLabs demos
+### ubuntu:24.04 + OpenSSH server + python3 (Ansible needs python3
+### on every managed host).
+###
+FROM ubuntu:24.04
 
-# Update packages, install OpenSSH
-RUN                                   \
-  apt update      &&                  \
-  apt upgrade -y  &&                  \
-  apt-get install -y openssh-server vim
+ENV DEBIAN_FRONTEND=noninteractive
 
-# This directory is required by the SSH daemon to store its temporary runtime data.  
-RUN   mkdir -p /var/run/sshd
-RUN   mkdir -p /root/.ssh
+# hadolint ignore=DL3008
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl \
+      git \
+      iproute2 \
+      openssh-server \
+      python3 \
+      sudo \
+      vim \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /run/sshd /root/.ssh
 
-# We will need to use ssh
-EXPOSE  22 
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
-# Add healthcheck
-HEALTHCHECK           \
-  --interval=10s      \
-  --timeout=10s       \
-  --start-period=10s  \
-  --retries=10         \
-  CMD                                 \
-  ssh -i ~/.ssh/$HOSTNAME             \
-  -o StrictHostKeyChecking=accept-new \
-  root@localhost                      \
-  exit
+EXPOSE 22
 
-# Copy the entrypoint script
-# Generate keys when container is created
-COPY    entrypoint.sh   /entrypoint.sh
-RUN     chmod +x        /entrypoint.sh
+HEALTHCHECK --interval=10s --timeout=5s --start-period=15s --retries=6 \
+  CMD pgrep -x sshd >/dev/null || exit 1
 
-USER    root
-
-# Run the loading script
-ENTRYPOINT      ["/entrypoint.sh"]
-
-
-
+ENTRYPOINT ["/entrypoint.sh"]

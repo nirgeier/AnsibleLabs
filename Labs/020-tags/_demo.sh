@@ -1,11 +1,12 @@
 #!/bin/bash
+set -euo pipefail
 
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
 source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}Lab 020 - Ansible Tags${COLOR_OFF}"

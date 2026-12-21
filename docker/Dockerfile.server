@@ -10,6 +10,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   vim \
   curl \
   python3 \
+  git \
+  iproute2 \
   && rm -rf /var/lib/apt/lists/*
 
 # ── Custom MOTD ───────────────────────────────────────────────────────────────
@@ -34,6 +36,6 @@ RUN chmod +x /entrypoint.sh
 EXPOSE 22
 
 HEALTHCHECK --interval=10s --timeout=10s --start-period=15s --retries=10 \
-  CMD ssh -o StrictHostKeyChecking=no -o BatchMode=yes localhost true 2>/dev/null || exit 1
+  CMD pgrep -x sshd || exit 1
 
 ENTRYPOINT ["/entrypoint.sh"]

@@ -1,5 +1,7 @@
 # MkDocs
 **/mkdocs-site/**
+!mkdocs-site/
+!mkdocs-site/.gitkeep
 
 # IDE / Editor
 .history
@@ -28,3 +30,4 @@ Labs/assets/
 .mkdocs_cache/
 .env*.local
 lecture/**
+.opencode-memory/**

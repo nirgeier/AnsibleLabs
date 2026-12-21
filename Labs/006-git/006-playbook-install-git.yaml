@@ -3,7 +3,7 @@
   hosts: all
   gather_facts: false
   vars:
-  - packages:
+    packages:
       - git
   tasks:
     - name: Installing Package(s)

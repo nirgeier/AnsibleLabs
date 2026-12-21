@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Get the root folder of our demo folder
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
@@ -10,7 +11,7 @@ source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}Ad-Hoc Command Syntax:${COLOR_OFF}"
@@ -99,8 +100,8 @@ docker exec ansible-controller sh -c "cd /labs-scripts && ansible all -m file -a
 
 echo -e ""
 echo -e "${CYAN}Use shell with pipe to find python processes${COLOR_OFF}"
-echo -e "${GREEN}$ ansible all -m shell -a 'ps aux | grep python'${COLOR_OFF}"
-docker exec ansible-controller sh -c "cd /labs-scripts && ansible all -m shell -a 'ps aux | grep python'"
+echo -e "${GREEN}$ ansible all -m shell -a 'ps aux | head -5'${COLOR_OFF}"
+docker exec ansible-controller sh -c "cd /labs-scripts && ansible all -m shell -a 'ps aux | head -5'"
 
 echo -e ""
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"

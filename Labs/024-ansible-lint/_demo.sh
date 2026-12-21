@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Get the root folder of our demo folder
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
@@ -10,7 +11,7 @@ source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}Lab 024 - Ansible Lint${COLOR_OFF}"
@@ -97,7 +98,7 @@ echo -e ""
 echo -e "${YELLOW}-----------------------------------${COLOR_OFF}"
 echo -e "${CYAN}Running ansible-lint on the GOOD playbook:${COLOR_OFF}"
 echo -e "${GREEN}$ ansible-lint good-playbook.yml${COLOR_OFF}"
-docker exec ansible-controller sh -c "cd /labs-scripts && ansible-lint good-playbook.yml || true"
+docker exec ansible-controller sh -c "cd /labs-scripts && ansible-lint good-playbook.yml"
 
 # Step 6: Syntax check the good playbook
 echo -e ""

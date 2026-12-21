@@ -59,6 +59,7 @@ EXPOSE 3000
 
 ENV SHELL=/bin/bash
 ENV ANSIBLE_HOST_KEY_CHECKING=False
+ENV ANSIBLE_CONFIG=/home/ansible/ansible.cfg
 
 # ── Shell aliases ─────────────────────────────────────────────────────────────
 RUN echo "alias ll='ls -lah'" >> /etc/profile.d/aliases.sh && \

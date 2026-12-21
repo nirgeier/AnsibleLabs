@@ -6,11 +6,12 @@ BASEDIR=$(dirname "$0")
 # Switch to the base folder
 echo $BASEDIR
 
-# Load the colors
-source ../../_utils/common.sh
+# Load the colors (only when run from the repo checkout)
+[ -f ../../_utils/common.sh ] && source ../../_utils/common.sh || true
 
-# Get the root folder of our demo folder
-ROOT_FOLDER=$(git rev-parse --show-toplevel)
+# Get the root folder of our demo folder (fall back to the current directory
+# when run inside the controller container, where there is no git checkout)
+ROOT_FOLDER=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 
 # remove old content
 rm    -rf ${ROOT_FOLDER}/roles_demo
@@ -128,15 +129,15 @@ cat << 'EOF' > tasks/main.yml
 ---
 - name: Include Pre-Requirements task
   ansible.builtin.include_tasks:
-    file: pre-requirements.yaml
+    file: pre-requirements.yml
 
 - name: Include motd task
   ansible.builtin.include_tasks:
-    file: motd.yaml
+    file: motd.yml
 
 - name: Deploy node server
   ansible.builtin.include_tasks:
-    file: node-server.yaml
+    file: node-server.yml
 EOF
 
 echo -e "${GREEN}* Generating tasks/pre-requirements.yml${COLOR_OFF}"
@@ -158,7 +159,7 @@ cat << 'EOF' > tasks/pre-requirements.yml
   ansible.builtin.debug:
     msg: "{{ item.stdout_lines }}"
   with_items: "{{ packages_version.results }}"
-EOF  
+EOF
 
 echo -e "${GREEN}* Generating templates/motd.j2${COLOR_OFF}"
 cat << 'EOF' > templates/motd.j2
@@ -216,8 +217,8 @@ cat << 'EOF' > 009-role-playbook.yml
 
   roles:
     - codewizard_lab_role
-EOF 
+EOF
 
 echo -e "${YELLOW}Verifying role creation${COLOR_OFF}"
-tree -a codewizard_lab_role
+tree -a .
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 
 # Get the root folder of our demo folder
 ROOT_FOLDER=$(git rev-parse --show-toplevel)
@@ -10,7 +11,7 @@ source $ROOT_FOLDER/_utils/common.sh
 source $ROOT_FOLDER/Labs/000-setup/01-init-servers.sh 2>&1 > /dev/null
 source $ROOT_FOLDER/Labs/000-setup/02-init-ansible.sh 2>&1 > /dev/null
 
-clear
+clear || true
 
 # -------------------------------------------------------
 # 1. Create the playbook
@@ -57,23 +58,25 @@ docker exec ansible-controller sh -c "cat > /labs-scripts/lab016-files.yml << 'E
         mode: \"0644\"
 
     # --- ansible.builtin.lineinfile - add a single line ---
-    - name: \"[lineinfile] Ensure custom hosts entry exists in /etc/hosts\"
+    - name: \"[lineinfile] Ensure custom hosts entry exists in /tmp/lab016-hosts\"
       ansible.builtin.lineinfile:
-        path: /etc/hosts
+        path: /tmp/lab016-hosts
         line: \"127.0.0.1 {{ inventory_hostname }}.lab.local\"
-        regexp: \"^127\\.0\\.0\\.1 {{ inventory_hostname }}\\.lab\\.local\"
+        regexp: '^127\\.0\\.0\\.1 {{ inventory_hostname }}\\.lab\\.local'
         state: present
+        create: true
 
     # --- ansible.builtin.blockinfile - add a block of text ---
-    - name: \"[blockinfile] Add internal DNS entries block to /etc/hosts\"
+    - name: \"[blockinfile] Add internal DNS entries block to /tmp/lab016-hosts\"
       ansible.builtin.blockinfile:
-        path: /etc/hosts
+        path: /tmp/lab016-hosts
         marker: \"# {mark} ANSIBLE MANAGED BLOCK - lab016\"
         block: |
           10.0.0.10 web1.internal
           10.0.0.11 web2.internal
           10.0.0.20 db1.internal
         state: present
+        create: true
 
     # --- ansible.builtin.fetch - download file to controller ---
     - name: \"[fetch] Pull generated config back to controller\"
@@ -114,13 +117,13 @@ docker exec ansible-controller sh -c "cd /labs-scripts && ansible all -m command
 
 echo -e ""
 echo -e "${CYAN}-- Verify lineinfile entry was added --${COLOR_OFF}"
-echo -e "${GREEN}$ ansible all -m shell -a 'grep lab.local /etc/hosts'${COLOR_OFF}"
-docker exec ansible-controller sh -c "cd /labs-scripts && ansible all -m shell -a 'grep lab.local /etc/hosts'"
+echo -e "${GREEN}$ ansible all -m shell -a 'grep lab.local /tmp/lab016-hosts'${COLOR_OFF}"
+docker exec ansible-controller sh -c "cd /labs-scripts && ansible all -m shell -a 'grep lab.local /tmp/lab016-hosts'"
 
 echo -e ""
 echo -e "${CYAN}-- Verify blockinfile markers were inserted --${COLOR_OFF}"
-echo -e "${GREEN}$ ansible all -m shell -a 'grep -A5 \"ANSIBLE MANAGED\" /etc/hosts'${COLOR_OFF}"
-docker exec ansible-controller sh -c "cd /labs-scripts && ansible all -m shell -a 'grep -A5 \"ANSIBLE MANAGED\" /etc/hosts'"
+echo -e "${GREEN}$ ansible all -m shell -a 'grep -A5 \"ANSIBLE MANAGED\" /tmp/lab016-hosts'${COLOR_OFF}"
+docker exec ansible-controller sh -c "cd /labs-scripts && ansible all -m shell -a 'grep -A5 \"ANSIBLE MANAGED\" /tmp/lab016-hosts'"
 
 echo -e ""
 echo -e "${CYAN}-- Verify fetched files arrived on the controller --${COLOR_OFF}"
